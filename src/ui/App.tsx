@@ -81,7 +81,7 @@ export function App() {
       <header class="top">
         <button class="brand" onClick={reset} aria-label="ClaimSathi"><img src={`${BASE}icon.svg`} alt="" width="34" height="34" />ClaimSathi</button>
         <div class="top-right">
-          {phase !== 'own' && <button class="quiet" onClick={() => { reset(); setPhase('own'); }}>{t('own')}</button>}
+          {phase !== 'own' && <button class="quiet" onClick={() => { reset(); setPhase('own'); }}>{lang === 'hi' ? 'नमूना या पहचान-मुक्त काग़ज़' : 'Sample or redacted papers'}</button>}
           <div class="lang" role="group" aria-label="Language">
             <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
             <button aria-pressed={lang === 'hi'} onClick={() => setLang('hi')} lang="hi">हिंदी</button>
@@ -90,6 +90,7 @@ export function App() {
       </header>
 
       <main>
+        <p class="sub" role="note"><strong>{lang === 'hi' ? 'प्रशिक्षण डेमो — केवल काल्पनिक या पहचान-मुक्त काग़ज़ इस्तेमाल करें; वास्तविक दावे या कानूनी निर्णय के लिए नहीं।' : 'Training demo — use only synthetic or fully redacted papers. Do not enter real patient identifiers. Estimates and historical assumptions require review; this is not a claims determination or legal advice.'}</strong></p>
         {phase === 'own' ? (
           <OwnPapers lang={lang} base={BASE} onBack={reset} onReady={(p, c) => { setPapers(p); setOwn(c); void check(p, c); }} />
         ) : (
@@ -97,20 +98,20 @@ export function App() {
             <div class="side">
               {!active ? (
                 <div class="intro">
-                  <h1>{t('title')}</h1>
-                  <p class="lead">{t('intro')}</p>
+                  <h1>{lang === 'hi' ? 'हेल्थ क्लेम कटौती की समीक्षा सीखिए' : 'Explore how claim deductions can be reviewed'}</h1>
+                  <p class="lead">{lang === 'hi' ? 'तीन काल्पनिक उदाहरणों से कटौती का हिसाब, जानकारी की कमी और समीक्षा के सवाल समझिए।' : 'Three synthetic cases show how to trace deductions, identify missing evidence and prepare review questions. Results are simulated estimates under sample policy assumptions.'}</p>
                   <fieldset class="pick">
                     <legend>{t('pick')}</legend>
-                    {SAMPLES.map((s) => (
+                    {SAMPLES.map((s, i) => (
                       <label key={s.id} class={papers.id === s.id ? 'on' : ''}>
                         <input type="radio" name="claim" checked={papers.id === s.id} onChange={() => choose(s.id)} />
-                        <span><b>{s.name}</b>{s.line}</span>
+                        <span><b>{lang === 'hi' ? 'नमूना ' : 'Synthetic case '}{i + 1}: {s.name}</b>{s.line}</span>
                       </label>
                     ))}
                   </fieldset>
                   <div class="go">
                     <button class="main" onClick={() => check(papers, null)}>{t('check')}</button>
-                    <button class="line" onClick={() => setPhase('own')}>{t('own')}</button>
+                    <button class="line" onClick={() => setPhase('own')}>{lang === 'hi' ? 'नमूना या पहचान-मुक्त काग़ज़' : 'Sample or redacted papers'}</button>
                   </div>
                   <p class="private">{t('private')}</p>
                 </div>
@@ -126,9 +127,10 @@ export function App() {
         {phase === 'done' && state?.assessment && (
           <div class="after">
             <Slips ref={result} lang={lang} a={state.assessment} />
-            {late > 0 && state.letters?.some((l) => l.to === 'insurer') && <p class="late">{t('late', { n: String(late) })}</p>}
+            {late > 0 && state.letters?.some((l) => l.to === 'insurer') && <p class="late">{lang === 'hi' ? `उदाहरण का समय संकेत: ${late} दिन; वास्तविक समयसीमा व ब्याज की पुष्टि करें।` : `Illustrative timing flag: ${late} days under the sample assumption. Confirm applicability and actual dates before claiming any interest.`}</p>}
             {!!state.letters?.length && <Letters lang={lang} letters={state.letters} />}
             {state.dates && <Dates lang={lang} steps={state.dates} claimNo={state.claim!.claimNo} office={state.office} />}
+            <p class="sub">{lang === 'hi' ? 'नीचे उत्तर केवल उदाहरण समझाते हैं। वर्तमान पॉलिसी व नियम जाँचें।' : 'Answers below explain the sample calculation only. Historical rules must not be treated as current advice.'}</p>
             <Ask lang={lang} state={state} meaning={model.m} />
           </div>
         )}
