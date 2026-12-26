@@ -72,8 +72,8 @@ export function OwnPapers({ lang, base, onBack, onReady }: { lang: Lang; base: s
           {c.cuts.map((l, i) => (
             <div key={l.id}>
               <input aria-label={t('particulars')} value={l.desc} onInput={(e) => setLine(i, { desc: e.currentTarget.value })} />
-              <input aria-label={t('billed')} inputMode="decimal" defaultValue={plain(l.billed)} onChange={(e) => setLine(i, { billed: readAmount(e.currentTarget.value) ?? 0 })} />
-              <input aria-label={t('cut')} inputMode="decimal" defaultValue={plain(l.cut)} onChange={(e) => setLine(i, { cut: readAmount(e.currentTarget.value) ?? rupees(0) })} />
+              <label><span>{t('billed')}</span><input inputMode="decimal" defaultValue={plain(l.billed)} onChange={(e) => setLine(i, { billed: readAmount(e.currentTarget.value) ?? 0 })} /></label>
+              <label><span>{t('cut')}</span><input inputMode="decimal" defaultValue={plain(l.cut)} onChange={(e) => setLine(i, { cut: readAmount(e.currentTarget.value) ?? rupees(0) })} /></label>
               <input aria-label={t('own.reason')} value={l.remark} onInput={(e) => setLine(i, { remark: e.currentTarget.value })} />
               <button class="x" aria-label={`${t('own.remove')} ${l.desc}`} onClick={() => setC({ ...c, cuts: c.cuts.filter((_, j) => j !== i) })}>×</button>
             </div>

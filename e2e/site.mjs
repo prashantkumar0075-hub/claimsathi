@@ -9,7 +9,8 @@ const ok = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} 
 const open = async (q = '', vp = { width: 1366, height: 768 }) => {
   const ctx = await b.newContext({ viewport: vp, acceptDownloads: true }); const p = await ctx.newPage();
   p.errors = []; p.hosts = new Set();
-  p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
+  p.on('pageerror', (e) => p.errors.push(e.message)); // A private test window keeps its cache in memory and cannot store the 23 MB model. The model still loads, which "model is running" checks.
+  p.on('console', (m) => m.type() === 'error' && !/ERR_CACHE_WRITE_FAILURE/.test(m.text()) && p.errors.push(m.text()));
   p.on('response', (r) => { if (r.status() >= 400) console.log('     ', r.status(), r.url()); }); p.on('requestfailed', (r) => console.log('     ', r.failure()?.errorText, r.url())); p.on('console', (m) => m.type() === 'warning' && console.log('      warning', m.text().slice(0, 300)));
   p.on('request', (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol)) p.hosts.add(u.host); });
   await p.goto(`${URL_}?pace=40&${q}`); return p;

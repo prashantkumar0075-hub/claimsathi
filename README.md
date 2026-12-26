@@ -4,7 +4,7 @@
 
 [Open ClaimSathi](https://prashantkumar0075-hub.github.io/claimsathi/) · Built for the Cosmicraft Labs AI Agent Hackathon 2026, Open Innovation track, by team First Divergence (Prashant Kumar).
 
-![The agent has checked a gallbladder surgery claim. Each deducted line is marked with who should bear it.](docs/result.png)
+![The result for a gallbladder surgery claim. Each cut is sorted by who should bear it: the insurer, the hospital or the patient.](docs/result.png)
 
 ## The problem
 
