@@ -1,30 +1,27 @@
 name: Compare on-device models
-on: { push: { paths: ['eval/**', '.github/workflows/model-eval.yml'] }, workflow_dispatch: {} }
+on: { push: { paths: ['eval/models2.mjs', 'eval/router-*.json', '.github/workflows/model-eval.yml'] }, workflow_dispatch: {} }
 jobs:
-  list:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          for q in "onnx-community Qwen3" "onnx-community granite" "LFM2 ONNX" "onnx-community gemma-3-270m" "onnx-community Qwen3.5" "onnx-community SmolLM"; do
-            echo "== $q"; curl -sG https://huggingface.co/api/models --data-urlencode "search=$q" -d sort=downloads -d limit=12 | jq -r '.[]|"\(.id) \(.downloads)"'; done
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: onnx-community/Qwen3-0.6B-ONNX, dtype: q4 }
-          - { id: onnx-community/Qwen2.5-0.5B-Instruct, dtype: q4 }
-          - { id: onnx-community/granite-4.0-350m-ONNX-web, dtype: q4 }
-          - { id: onnx-community/LFM2-350M-ONNX, dtype: q4 }
-          - { id: onnx-community/LFM2-700M-ONNX, dtype: q4 }
-          - { id: onnx-community/gemma-3-270m-it-ONNX, dtype: q4 }
+          - { kind: emb, id: Xenova/all-MiniLM-L6-v2, dtype: q8 }
+          - { kind: emb, id: Xenova/multilingual-e5-small, dtype: q8 }
+          - { kind: emb, id: Xenova/paraphrase-multilingual-MiniLM-L12-v2, dtype: q8 }
+          - { kind: emb, id: onnx-community/granite-embedding-97m-multilingual-r2-ONNX, dtype: q8 }
+          - { kind: llm, id: onnx-community/LFM2.5-350M-ONNX, dtype: q4 }
+          - { kind: llm, id: LiquidAI/LFM2.5-1.2B-Instruct-ONNX, dtype: q4 }
+          - { kind: llm, id: onnx-community/Qwen3-0.6B-ONNX, dtype: q4 }
+          - { kind: llm, id: onnx-community/Qwen3.5-0.8B-Text-ONNX, dtype: q4 }
+          - { kind: llm, id: onnx-community/granite-4.0-350m-ONNX-web, dtype: q4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save @huggingface/transformers@4.3.2
-      - run: node eval/models.mjs ${{ matrix.id }} ${{ matrix.dtype }}
+      - run: node eval/models2.mjs ${{ matrix.kind }} ${{ matrix.id }} ${{ matrix.dtype }}
       - run: find node_modules/@huggingface/transformers/.cache -name "*.onnx*" -exec ls -la {} \;
         if: always()
