@@ -1,14 +1,35 @@
-name: Test
-on: { push: { branches: [main] }, pull_request: {} }
+name: Test and publish
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
-      - run: npx vitest run --disable-console-intercept
+      - name: Unit tests, with the real model
+        run: npx vitest run --disable-console-intercept
         env: { MODEL: '1' }
+      - run: ./scripts/get-model.sh
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - name: Drive the built site in a browser
+        run: npx vite preview --port 4173 & sleep 3; node e2e/site.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: test-results, if-no-files-found: ignore }
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with: { path: dist }
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - { id: d, uses: actions/deploy-pages@v4 }

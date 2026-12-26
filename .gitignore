@@ -3,3 +3,5 @@ dist
 .cache
 public/models
 test-results
+public/ort
+public/ocr

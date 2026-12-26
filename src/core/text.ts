@@ -1,3 +1,4 @@
+import { showDate } from './dates';
 import type { Msg, Category, Owner, RuleId } from './types';
 
 export type Lang = 'en' | 'hi';
@@ -65,6 +66,8 @@ const T: Record<string, Pair> = {
   'L.why.noClause': ['You named no policy clause for this.', ''],
   'L.why.leftOut': ['This is on the hospital bill, but your statement does not mention it.', ''],
 
+  'odd.noHead': ['The table has no headings, so I took the first amount as billed and worked out the rest.', 'तालिका में शीर्षक नहीं थे, इसलिए पहली रकम को बिल माना और बाक़ी निकाला।'],
+  'odd.row': ['{item}: billed minus deducted does not equal paid. Please compare this line with your letter.', '{item}: बिल में से कटौती घटाने पर मिली रकम नहीं बैठती। यह पंक्ति चिट्ठी से मिलाइए।'],
   'chk.split': ['{split} shared out of {cut} not paid', '{cut} की कटौती में से {split} का हिसाब मिला'],
   'chk.cap': ['{n} lines compared, none pays back more than was cut', '{n} पंक्तियाँ जाँचीं, कहीं कटौती से ज़्यादा वापसी नहीं'],
   'chk.letter': ['{billed} billed less {cut} cut is {net}. The letter says {stated}', '{billed} में से {cut} घटाकर {net}। चिट्ठी में {stated} है'],
@@ -114,7 +117,7 @@ export function say(msg: Msg, lang: Lang): string {
   return (lang === 'hi' ? p[1] : p[0]).replace(/\{(\w+)\}/g, (_, n: string) => {
     const v = msg.v?.[n];
     if (v === undefined) throw new Error(`${msg.k} is missing ${n}`);
-    return v;
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? showDate(v, lang) : v;
   });
 }
 export const TEXT_KEYS = Object.keys(T);

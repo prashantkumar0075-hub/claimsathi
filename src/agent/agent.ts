@@ -2,7 +2,7 @@ import { assess, audit, classifyLine, readReason, type Assessment, type Check, t
 import { inr, sum } from '../core/money';
 import { readCase, type Reading } from '../core/parse';
 import { findOffice, type Office } from '../core/offices';
-import { ladder, showDate, type Step } from '../core/dates';
+import { ladder, type Step } from '../core/dates';
 import { traceAmounts, writeHospitalLetter, writeInsurerLetter, type Letter } from '../core/letters';
 import type { ClaimCase, Classification, Msg, Paise, YesNo } from '../core/types';
 import { closest, TRUST, type Meaning } from './meaning';
@@ -147,7 +147,8 @@ const TOOLS: Record<Exclude<ToolName, 'ask_person'>, (s: State, m: Meaning | nul
     const saw: Msg[] = [], left: string[] = [];
     for (const id of s.unknown) {
       const l = s.claim!.cuts.find((x) => x.id === id)!;
-      const hit = await closest(m, l.desc);
+      let hit: Awaited<ReturnType<typeof closest>>;
+      try { hit = await closest(m, l.desc); } catch { return { saw: [{ k: 'saw.modelOff' }] }; }
       if (hit.score >= TRUST) { s.sorted![id] = hit.cl; saw.push({ k: 'saw.modelYes', v: { items: l.desc } }); }
       else { left.push(id); saw.push({ k: 'saw.modelNo', v: { near: hit.near } }); }
     }
@@ -178,7 +179,7 @@ const TOOLS: Record<Exclude<ToolName, 'ask_person'>, (s: State, m: Meaning | nul
   },
   set_dates(s) {
     s.dates = ladder(s.today);
-    const d = (id: Step['id']) => showDate(s.dates!.find((x) => x.id === id)!.date);
+    const d = (id: Step['id']) => s.dates!.find((x) => x.id === id)!.date;
     return { saw: [{ k: 'saw.dates', v: { portal: d('portal'), omb: d('ombudsman') } }] };
   },
   write_letters(s) {

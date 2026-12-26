@@ -37,7 +37,7 @@ describe('the agent', () => {
   });
   test('asks for the room limit when the policy does not give it', async () => {
     const s = SAMPLES[0]; const asked: string[] = [];
-    const { state } = await run(start({ ...s, policy: s.policy.replace(/Room rent limit.*\n/, '') }, '2026-12-26'), { meaning: null, onLog: () => {}, ask: async (q) => { asked.push(q.kind); return q.kind === 'roomLimit' ? '500000' : 'unsure'; } });
+    const { state } = await run(start({ ...s, letter: s.letter.replace('Room rent restricted to Rs 5,000 per day', 'Room rent restricted'), policy: s.policy.replace(/Room rent limit.*\n/, '') }, '2026-12-26'), { meaning: null, onLog: () => {}, ask: async (q) => { asked.push(q.kind); return q.kind === 'roomLimit' ? '500000' : 'unsure'; } });
     expect(asked[0]).toBe('roomLimit'); expect(state.assessment!.totals.insurer).toBe(6458375);
   });
   test('uses meaning only for lines the dictionary does not know', async () => {

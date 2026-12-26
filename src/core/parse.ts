@@ -1,5 +1,5 @@
-import { readAmount, rupees } from './money';
-import type { BillLine, ClaimCase, CutLine, Paise } from './types';
+import { readAmount } from './money';
+import type { BillLine, ClaimCase, CutLine, Msg, Paise } from './types';
 
 const AMT = String.raw`(?:(?:rs\.?|inr|₹)\s*)?\d[\d,]*(?:\.\d{1,2})?(?:\/-)?`;
 /** A run of amount columns: numbers divided by pipes, tabs or two or more spaces. A lone dash stands for zero. */
@@ -43,11 +43,11 @@ function headerCols(line: string): Cols | null {
   return cols;
 }
 
-export interface Reading { rows: CutLine[]; statedTotal: { billed: Paise; cut: Paise; paid: Paise } | null; problems: string[] }
+export interface Reading { rows: CutLine[]; statedTotal: { billed: Paise; cut: Paise; paid: Paise } | null; problems: Msg[] }
 
 /** Reads the deduction table of a settlement letter. */
 export function readSettlement(text: string): Reading {
-  const problems: string[] = [];
+  const problems: Msg[] = [];
   let cols: Cols | null = null;
   const raw: Row[] = [];
   let total: Row | null = null;
@@ -64,7 +64,7 @@ export function readSettlement(text: string): Reading {
     const three = raw.filter((r) => r.nums.length >= 3);
     const zeroAt = (i: number) => three.filter((r) => r.nums[i] === 0).length;
     cols = three.length && zeroAt(2) > zeroAt(1) ? { billed: 0, paid: 1, cut: 2 } : { billed: 0, cut: 1, paid: 2 };
-    if (raw.length) problems.push('The table has no headings, so I took the first amount as billed and worked out the rest.');
+    if (raw.length) problems.push({ k: 'odd.noHead' });
   }
   const pick = (r: Row): { billed: Paise; cut: Paise; paid: Paise } | null => {
     const g = (i: number) => (i >= 0 && i < r.nums.length ? r.nums[i] : null);
@@ -78,7 +78,7 @@ export function readSettlement(text: string): Reading {
   raw.forEach((r) => {
     const v = pick(r);
     if (!v) return;
-    if (v.billed - v.cut !== v.paid && !/co-?\s?pay/i.test(r.desc)) problems.push(`"${r.desc}": billed minus deducted does not equal paid.`);
+    if (v.billed - v.cut !== v.paid && !/co-?\s?pay/i.test(r.desc)) problems.push({ k: 'odd.row', v: { item: r.desc } });
     rows.push({ id: `c${rows.length + 1}`, desc: r.desc, billed: v.billed, cut: v.cut, remark: r.tail });
   });
   return { rows, statedTotal: total ? pick(total) : null, problems };
@@ -170,6 +170,14 @@ export function readCase(id: string, bill: string, letter: string, policy: strin
     cuts: reading.rows,
     statedPaid: reading.statedTotal?.paid ?? null,
   };
-  if (claim.policy.roomLimit === 0) claim.policy.roomLimit = rupees(0);
+  // Without a policy, the insurer's own remarks may still name the limit and the co-payment. The person confirms both.
+  if (claim.policy.roomLimit === undefined) {
+    const said = reading.rows.map((r) => /room.*?(?:restricted|limited|capped|eligible).*?(?:rs\.?|₹)\s*([\d,]+)/i.exec(`${r.desc} ${r.remark}`)?.[1]).find(Boolean);
+    if (said) claim.policy.roomLimit = readAmount(said) ?? undefined;
+  }
+  if (!claim.policy.copayPct) {
+    const said = reading.rows.map((r) => /co-?\s?pay\w*\D{0,12}(\d+(?:\.\d+)?)\s*%/i.exec(`${r.desc} ${r.remark}`)?.[1]).find(Boolean);
+    if (said) claim.policy.copayPct = parseFloat(said);
+  }
   return { claim, reading };
 }

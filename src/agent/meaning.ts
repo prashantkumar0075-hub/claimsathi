@@ -31,7 +31,7 @@ async function loadAnchors(m: Meaning) {
 }
 
 /** Below this the match is a guess, so the agent asks instead. Set on the labelled lines in eval/. */
-export const TRUST = 0.62;
+export const TRUST = 0.55;
 
 export async function closest(m: Meaning, desc: string): Promise<{ cl: Classification; near: string; score: number }> {
   const all = await loadAnchors(m);

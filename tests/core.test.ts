@@ -32,7 +32,8 @@ describe('reading papers', () => {
     const t = 'Pharmacy   1,000.00   1,000.00   0.00\nGloves   480.00   0.00   480.00   Not payable\nTests   700.00   700.00   0.00';
     const r = readSettlement(t); expect(r.rows.map((x) => x.cut)).toEqual([0, 48000, 0]); expect(r.problems.length).toBe(1);
   });
-  test('says so when a line does not add up', () => { expect(readSettlement('Particulars  Billed  Deducted  Payable\nGloves   480.00   400.00   0.00').problems[0]).toMatch(/Gloves/); });
+  test('says so when a line does not add up', () => { expect(readSettlement('Particulars  Billed  Deducted  Payable\nGloves   480.00   400.00   0.00').problems).toEqual([{ k: 'odd.row', v: { item: 'Gloves' } }]); });
+  test('takes the limit and the co-payment from the remarks when there is no policy', () => { const s = SAMPLES[1]; const { claim } = readCase('x', '', s.letter, ''); expect(claim.policy.roomLimit).toBe(600000); expect(claim.policy.copayPct).toBe(10); });
   test('reads every fact in the samples', () => {
     for (const s of SAMPLES) { const { claim: c, reading } = open(s.id); expect(reading.problems).toEqual([]); for (const v of [c.patient, c.insurer, c.policyNo, c.claimNo, c.treatment, c.submittedOn, c.letterOn, c.stay.city, c.stay.admitted, c.stay.discharged, c.stay.roomRate, c.stay.roomDays, c.policy.roomLimit]) expect(v, s.id).toBeTruthy(); }
   });
