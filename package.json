@@ -1,14 +1,16 @@
 {
   "name": "claimsathi",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "An on-device agent that checks every deduction in an Indian health-insurance claim",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Prashant Kumar",
+  "license": "MIT",
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^6.0.0",
     "@fontsource-variable/anek-latin": "^6.0.0",
@@ -25,5 +27,7 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  }
+  },
+  "private": true,
+  "type": "module"
 }

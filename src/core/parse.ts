@@ -78,7 +78,7 @@ export function readSettlement(text: string): Reading {
   raw.forEach((r) => {
     const v = pick(r);
     if (!v) return;
-    if (v.billed - v.cut !== v.paid) problems.push(`"${r.desc}": billed minus deducted does not equal paid.`);
+    if (v.billed - v.cut !== v.paid && !/co-?\s?pay/i.test(r.desc)) problems.push(`"${r.desc}": billed minus deducted does not equal paid.`);
     rows.push({ id: `c${rows.length + 1}`, desc: r.desc, billed: v.billed, cut: v.cut, remark: r.tail });
   });
   return { rows, statedTotal: total ? pick(total) : null, problems };

@@ -1,0 +1,20 @@
+import type { Meaning } from './meaning';
+
+export const MODEL_ID = 'Xenova/all-MiniLM-L6-v2';
+
+/**
+ * MiniLM in the browser: 23 MB, served from the same site as the page.
+ * After it has loaded, nothing about a claim leaves the device.
+ */
+export async function loadMiniLM(base: string, onProgress: (pct: number) => void): Promise<Meaning> {
+  const { pipeline, env } = await import('@huggingface/transformers');
+  env.allowRemoteModels = false;
+  env.allowLocalModels = true;
+  env.localModelPath = `${base}models/`;
+  if (env.backends.onnx.wasm) { env.backends.onnx.wasm.wasmPaths = `${base}ort/`; env.backends.onnx.wasm.numThreads = 1; }
+  const f = await pipeline('feature-extraction', MODEL_ID, {
+    dtype: 'q8', device: 'wasm',
+    progress_callback: (p: { status: string; file?: string; progress?: number }) => { if (p.status === 'progress' && p.file?.endsWith('.onnx') && typeof p.progress === 'number') onProgress(p.progress); },
+  });
+  return { embed: async (texts) => (await f(texts, { pooling: 'mean', normalize: true })).tolist() as number[][] };
+}

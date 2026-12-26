@@ -2,7 +2,7 @@ import { pipeline, AutoTokenizer, AutoModelForCausalLM } from '@huggingface/tran
 import fs from 'node:fs';
 const [,, kind, id, dtype] = process.argv;
 const cases = JSON.parse(fs.readFileSync('eval/router-cases.json','utf8'));
-const ex = JSON.parse(fs.readFileSync('eval/router-examples.json','utf8'));
+const ex = JSON.parse(fs.readFileSync('eval/model-comparison/router-examples.json','utf8'));
 const D = {
  explain:'Explain why one particular bill item or amount was cut, and whether the cut is right',
  totals:'Add up how much the insurer, the hospital or the patient must pay',

@@ -7,7 +7,7 @@ export type Strength = 'clear' | 'prove';
 
 export type Category =
   | 'room' | 'icu' | 'associate' | 'pharmacy' | 'consumable'
-  | 'implant' | 'diagnostics' | 'listed' | 'copay' | 'unknown';
+  | 'implant' | 'diagnostics' | 'listed' | 'copay' | 'comfort' | 'unknown';
 
 export type ListNo = 'I' | 'II' | 'III' | 'IV';
 
@@ -66,7 +66,7 @@ export interface Classification {
   category: Category;
   list?: { no: ListNo; item: number; name: string };
   confidence: number;
-  via: 'dictionary' | 'spelling' | 'you' | 'none';
+  via: 'dictionary' | 'spelling' | 'model' | 'you' | 'none';
 }
 
 export interface Finding {
@@ -80,10 +80,12 @@ export interface Finding {
   split: Record<Owner, Paise>;
   strength: Strength;
   ruleId: RuleId;
-  /** Plain-language reason and the working, ready to show. */
-  why: string;
-  working: string;
+  why: Msg;
+  working: Msg;
 }
+
+/** A sentence by key, so it can be shown in English or Hindi. */
+export interface Msg { k: string; v?: Record<string, string> }
 
 export type RuleId =
   | 'pd-excluded' | 'pd-icu' | 'pd-flat' | 'pd-allowed' | 'pd-prove'

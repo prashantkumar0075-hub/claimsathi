@@ -57,15 +57,19 @@ function bestListItem(desc: string): Hit | null {
     const n = norm(name), nc = strip(name) || n;
     if (n === full || nc === core) offer(item, 1, n.length);
     else if (n.length > 2 && wordsIn(full, n)) offer(item, 0.95, n.length);
-    else if (n.length > 4) { const s = windowed(core || full, nc); if (s >= 0.72) offer(item, s * 0.9, n.length); }
+    else if (nc.length > 4) { const s = windowed(core || full, nc); if (s >= (nc.length < 8 ? 0.8 : 0.72)) offer(item, s * 0.9, n.length); }
   }
   return best;
 }
 
 function categoryOf(desc: string): { category: Category; exact: boolean } | null {
   const t = norm(desc);
+  // The longest phrase wins, so "cath lab" beats "lab" and "echo" does not beat "echocardiography".
+  let hit: { category: Category; len: number } | null = null;
   for (const [category, words] of CATEGORY_WORDS)
-    if (words.some((w) => wordsIn(t, w))) return { category, exact: true };
+    for (const w of words) if (w.length > (hit?.len ?? 0) && wordsIn(t, w)) hit = { category, len: w.length };
+  if (hit && CATEGORY_WORDS[1][1].some((w) => wordsIn(t, w))) return { category: 'icu', exact: true }; // an ICU bed is ICU, not room
+  if (hit) return { category: hit.category, exact: true };
   let best: { category: Category; s: number } | null = null;
   for (const [category, words] of CATEGORY_WORDS)
     for (const w of words) if (w.length > 5) { const s = windowed(t, w); if (s >= 0.78 && (!best || s > best.s)) best = { category, s }; }
@@ -79,7 +83,15 @@ const HEADS = /\b(pharmacy|medicines?|pathology|radiology|laboratory|investigati
  * What is this line? `asNonPayable` is true when the insurer called the line non-payable,
  * which makes a listed item the likelier reading.
  */
+const memo = new Map<string, Classification>();
 export function classify(desc: string, asNonPayable: boolean): Classification {
+  const key = `${asNonPayable ? 1 : 0}${desc}`;
+  let c = memo.get(key);
+  if (!c) { c = work(desc, asNonPayable); if (memo.size > 5000) memo.clear(); memo.set(key, c); }
+  return { ...c };
+}
+
+function work(desc: string, asNonPayable: boolean): Classification {
   const list = bestListItem(desc);
   const cat = categoryOf(desc);
   const t = norm(desc);
@@ -89,7 +101,8 @@ export function classify(desc: string, asNonPayable: boolean): Classification {
   });
   if (cat?.category === 'copay') return { category: 'copay', confidence: 1, via: 'dictionary' };
   if (HEADS.test(t) && cat && !(asNonPayable && list && list.score === 1)) return { category: cat.category, confidence: 1, via: 'dictionary' };
-  if (list && (list.score >= 0.95 || asNonPayable) && !(cat?.exact && !asNonPayable)) return listed(list);
+  if (list && list.score >= 0.95 && (asNonPayable || !cat?.exact)) return listed(list);
+  if (list && asNonPayable && !cat?.exact) return listed(list);
   if (cat) return { category: cat.category, confidence: cat.exact ? 0.95 : 0.75, via: cat.exact ? 'dictionary' : 'spelling' };
   if (list) return listed(list);
   return { category: 'unknown', confidence: 0, via: 'none' };
