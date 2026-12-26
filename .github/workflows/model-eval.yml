@@ -2,7 +2,7 @@ name: Compare on-device models
 on: { workflow_dispatch: {} }
 jobs:
   eval:
-    runs-on: { workflow_dispatch: {} }
+    runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
       fail-fast: false
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: { workflow_dispatch: {} }
+        with: { node-version: 22 }
       - run: npm i --no-save @huggingface/transformers@4.3.2
       - run: node eval/model-comparison/run.mjs ${{ matrix.kind }} ${{ matrix.id }} ${{ matrix.dtype }}
       - run: find node_modules/@huggingface/transformers/.cache -name "*.onnx*" -exec ls -la {} \;
