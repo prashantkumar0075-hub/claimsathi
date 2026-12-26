@@ -14,7 +14,7 @@ export function Ask({ lang, state, meaning }: { lang: Lang; state: State; meanin
     const x = text.trim(); if (!x) return;
     setQ(''); setTurns((v) => [...v, { q: x, a: null }]);
     let a: Answer;
-    try { a = await answer(x, state, meaning, lang); } catch { a = await answer(x, state, null, lang); }
+    try { a = await answer(x, state, meaning, lang); } catch (e) { console.warn('Answered without the language model', e); a = await answer(x, state, null, lang); }
     setTurns((v) => v.map((r, i) => (i === v.length - 1 ? { ...r, a } : r)));
   };
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });

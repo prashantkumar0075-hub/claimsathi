@@ -148,7 +148,7 @@ const TOOLS: Record<Exclude<ToolName, 'ask_person'>, (s: State, m: Meaning | nul
     for (const id of s.unknown) {
       const l = s.claim!.cuts.find((x) => x.id === id)!;
       let hit: Awaited<ReturnType<typeof closest>>;
-      try { hit = await closest(m, l.desc); } catch { return { saw: [{ k: 'saw.modelOff' }] }; }
+      try { hit = await closest(m, l.desc); } catch (e) { console.warn('The language model could not be used', e); return { saw: [{ k: 'saw.modelOff' }] }; }
       if (hit.sure) { s.sorted![id] = hit.cl; saw.push({ k: 'saw.modelYes', v: { items: l.desc, near: hit.near } }); }
       else { left.push(id); saw.push({ k: 'saw.modelNo', v: { near: hit.near } }); }
     }
