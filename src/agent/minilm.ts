@@ -11,7 +11,7 @@ export async function loadMiniLM(base: string, onProgress: (pct: number) => void
   const { pipeline, env } = await import('@huggingface/transformers');
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
-  env.localModelPath = `${root}models/`;
+  env.localModelPath = `${new URL(root).pathname}models/`; // a path, because the library skips the tokenizer when this is a full address
   if (env.backends.onnx.wasm) { env.backends.onnx.wasm.wasmPaths = `${root}ort/`; env.backends.onnx.wasm.numThreads = 1; }
   const f = await pipeline('feature-extraction', MODEL_ID, {
     dtype: 'q8', device: 'wasm',
