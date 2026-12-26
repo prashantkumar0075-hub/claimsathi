@@ -1,22 +1,21 @@
 name: Compare on-device models
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Default: compare all nine; retry-large: repeat only the timed-out 1.2B candidate'
+        type: choice
+        default: all
+        options: [all, retry-large]
+permissions: { contents: read }
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: ${{ matrix.id == 'LiquidAI/LFM2.5-1.2B-Instruct-ONNX' && 30 || 12 }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { kind: emb, id: Xenova/all-MiniLM-L6-v2, dtype: q8 }
-          - { kind: emb, id: Xenova/multilingual-e5-small, dtype: q8 }
-          - { kind: emb, id: Xenova/paraphrase-multilingual-MiniLM-L12-v2, dtype: q8 }
-          - { kind: emb, id: onnx-community/granite-embedding-97m-multilingual-r2-ONNX, dtype: q8 }
-          - { kind: llm, id: onnx-community/LFM2.5-350M-ONNX, dtype: q4 }
-          - { kind: llm, id: LiquidAI/LFM2.5-1.2B-Instruct-ONNX, dtype: q4 }
-          - { kind: llm, id: onnx-community/Qwen3-0.6B-ONNX, dtype: q4 }
-          - { kind: llm, id: onnx-community/Qwen3.5-0.8B-Text-ONNX, dtype: q4 }
-          - { kind: llm, id: onnx-community/granite-4.0-350m-ONNX-web, dtype: q4 }
+        include: ${{ fromJSON(inputs.scope == 'retry-large' && '[{"kind":"llm","id":"LiquidAI/LFM2.5-1.2B-Instruct-ONNX","dtype":"q4"}]' || '[{"kind":"emb","id":"Xenova/all-MiniLM-L6-v2","dtype":"q8"},{"kind":"emb","id":"Xenova/multilingual-e5-small","dtype":"q8"},{"kind":"emb","id":"Xenova/paraphrase-multilingual-MiniLM-L12-v2","dtype":"q8"},{"kind":"emb","id":"onnx-community/granite-embedding-97m-multilingual-r2-ONNX","dtype":"q8"},{"kind":"llm","id":"onnx-community/LFM2.5-350M-ONNX","dtype":"q4"},{"kind":"llm","id":"LiquidAI/LFM2.5-1.2B-Instruct-ONNX","dtype":"q4"},{"kind":"llm","id":"onnx-community/Qwen3-0.6B-ONNX","dtype":"q4"},{"kind":"llm","id":"onnx-community/Qwen3.5-0.8B-Text-ONNX","dtype":"q4"},{"kind":"llm","id":"onnx-community/granite-4.0-350m-ONNX-web","dtype":"q4"}]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
