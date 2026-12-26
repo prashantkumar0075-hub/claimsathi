@@ -5,7 +5,7 @@ import { findOffice, type Office } from '../core/offices';
 import { ladder, type Step } from '../core/dates';
 import { traceAmounts, writeHospitalLetter, writeInsurerLetter, type Letter } from '../core/letters';
 import type { ClaimCase, Classification, Msg, Paise, YesNo } from '../core/types';
-import { closest, TRUST, type Meaning } from './meaning';
+import { closest, type Meaning } from './meaning';
 
 export type ToolName =
   | 'read_papers' | 'sort_lines' | 'compare_meaning' | 'check_cuts' | 'weigh_questions' | 'ask_person'
@@ -149,7 +149,7 @@ const TOOLS: Record<Exclude<ToolName, 'ask_person'>, (s: State, m: Meaning | nul
       const l = s.claim!.cuts.find((x) => x.id === id)!;
       let hit: Awaited<ReturnType<typeof closest>>;
       try { hit = await closest(m, l.desc); } catch { return { saw: [{ k: 'saw.modelOff' }] }; }
-      if (hit.score >= TRUST) { s.sorted![id] = hit.cl; saw.push({ k: 'saw.modelYes', v: { items: l.desc } }); }
+      if (hit.sure) { s.sorted![id] = hit.cl; saw.push({ k: 'saw.modelYes', v: { items: l.desc, near: hit.near } }); }
       else { left.push(id); saw.push({ k: 'saw.modelNo', v: { near: hit.near } }); }
     }
     s.unknown = left;

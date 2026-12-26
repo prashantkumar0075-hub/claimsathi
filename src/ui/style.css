@@ -112,7 +112,7 @@ a { color: var(--blue); text-underline-offset: .18em; }
 .card form input { border: 0; background: none; min-height: 48px; width: 100%; padding: 0 .5rem; outline-offset: 0; }
 
 /* Results */
-.after { background: var(--dado); padding: 1rem clamp(1rem, 4vw, 3rem) 4rem; display: grid; gap: 3.5rem; justify-items: center; }
+.after { background: var(--dado); padding: 1rem clamp(1rem, 4vw, 3rem) 4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; justify-items: center; }
 .after > * { width: 100%; max-width: 76rem; }
 .after h2 { font-size: var(--t-xl); margin-bottom: 1rem; }
 .sub { max-width: 44em; margin: -.5rem 0 1rem; }
@@ -132,7 +132,7 @@ a { color: var(--blue); text-underline-offset: .18em; }
 .slip summary i { font-style: normal; font-size: .82rem; color: var(--deep); display: block; padding-left: 1.05rem; }
 .slip summary b { font-weight: 650; white-space: nowrap; }
 .slip details p { padding: 0 0 .5rem 1.05rem; font-size: .95rem; }
-.slip .calc { font-weight: 600; }
+.slip .calc { font-weight: 600; overflow-wrap: anywhere; }
 .slip a { color: var(--deep); }
 .late { background: var(--paper); border-left: 6px solid var(--pink-ink); padding: .9rem 1.2rem; font-weight: 550; margin-top: -1.5rem; }
 

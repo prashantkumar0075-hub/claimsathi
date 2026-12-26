@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Fetches the MiniLM weights that the site serves. The revision is pinned, and each file is checked.
+# Fetches the MiniLM weights that the site serves, and checks each file against its known hash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REV=${MODEL_REV:-main}
+REV=main
 DIR=public/models/Xenova/all-MiniLM-L6-v2
 mkdir -p "$DIR/onnx"
 for f in config.json tokenizer.json tokenizer_config.json onnx/model_quantized.onnx; do

@@ -5,7 +5,7 @@ import cands from '../eval/candidates.json';
 import { classify } from '../src/core/classify';
 import lines from '../eval/unknown-lines.json';
 import { route } from '../src/agent/ask';
-import { closest, TRUST, type Meaning } from '../src/agent/meaning';
+import { closest, type Meaning } from '../src/agent/meaning';
 
 /** Runs in CI with the real MiniLM weights: MODEL=1 npm test */
 describe.runIf(process.env.MODEL === '1')('with the real model', () => {
@@ -27,11 +27,11 @@ describe.runIf(process.env.MODEL === '1')('with the real model', () => {
     let placed = 0, false_ = 0;
     for (const [d, want] of lines.rows as [string, string | null][]) {
       const h = await closest(m, d); const got = h.cl.category === 'listed' ? h.cl.list!.no : h.cl.category;
-      const trusted = h.score >= TRUST;
+      const trusted = h.sure;
       console.log(`${h.score.toFixed(2)} ${trusted ? 'use' : 'ask'} ${d} -> ${got} (${h.near}), want ${want}`);
       if (trusted && got === want) placed++; if (trusted && got !== want) false_++;
     }
-    for (const d of cands as string[]) { const h = await closest(m, d); console.log('CAND', h.score.toFixed(2), d, '->', h.near, '| dictionary:', classify(d, true).via); }
+    for (const d of cands as string[]) { const h = await closest(m, d); console.log('CAND', h.score.toFixed(2), h.sure ? 'use' : 'ask', d, '->', h.near, '| dictionary:', classify(d, true).via); }
     console.log(`placed ${placed}, wrongly trusted ${false_}`);
     expect(false_).toBeLessThanOrEqual(1);
   }, 60_000);

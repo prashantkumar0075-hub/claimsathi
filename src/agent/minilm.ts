@@ -7,11 +7,12 @@ export const MODEL_ID = 'Xenova/all-MiniLM-L6-v2';
  * After it has loaded, nothing about a claim leaves the device.
  */
 export async function loadMiniLM(base: string, onProgress: (pct: number) => void): Promise<Meaning> {
+  const root = new URL(base, location.href).href; // module workers and imports would read a relative path from their own folder
   const { pipeline, env } = await import('@huggingface/transformers');
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
-  env.localModelPath = `${base}models/`;
-  if (env.backends.onnx.wasm) { env.backends.onnx.wasm.wasmPaths = `${base}ort/`; env.backends.onnx.wasm.numThreads = 1; }
+  env.localModelPath = `${root}models/`;
+  if (env.backends.onnx.wasm) { env.backends.onnx.wasm.wasmPaths = `${root}ort/`; env.backends.onnx.wasm.numThreads = 1; }
   const f = await pipeline('feature-extraction', MODEL_ID, {
     dtype: 'q8', device: 'wasm',
     progress_callback: (p: { status: string; file?: string; progress?: number }) => { if (p.status === 'progress' && p.file?.endsWith('.onnx') && typeof p.progress === 'number') onProgress(p.progress); },

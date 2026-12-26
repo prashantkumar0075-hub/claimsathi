@@ -180,7 +180,7 @@ Sl  Particulars                                       Amount
  8  Attendant meals                                     900.00
  9  Slippers and toothbrush                             360.00
 10  Dietician charges                                 1,050.00
-11  Cell phone charging fee                             150.00
+11  Cooling gel pack                                    150.00
     Total                                            53,400.00`,
   letter: `NIRBHAY GENERAL INSURANCE COMPANY LIMITED
 Claim settlement statement
@@ -206,7 +206,7 @@ ${table([
     ['Attendant meals', '900.00', '900.00', '0.00', 'Non-payable item'],
     ['Slippers and toothbrush', '360.00', '360.00', '0.00', 'Non-payable item'],
     ['Dietician charges', '1,050.00', '1,050.00', '0.00', 'Non-payable item'],
-    ['Cell phone charging fee', '150.00', '150.00', '0.00', 'Non-payable item'],
+    ['Cooling gel pack', '150.00', '150.00', '0.00', 'Non-payable item'],
   ])}
     ${'Total'.padEnd(44)}  53,400.00  3,280.00  50,120.00`,
 };

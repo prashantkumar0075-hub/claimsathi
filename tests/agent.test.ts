@@ -14,6 +14,9 @@ const go = async (id: string, reply: (q: Question) => string, meaning: Meaning |
   return { state, log, asked, tools: log.map((e: LogEntry) => e.tool) };
 };
 
+/** Stands in for the model: the gel pack points the same way as the cold pack. */
+const cold: Meaning = { embed: async (xs) => xs.map((x) => (/gel pack|cold pack/.test(x) ? [0, 1] : [1, 0])) };
+
 describe('the agent', () => {
   test('asks the question worth the most money first', async () => {
     const { asked } = await go('sunita', () => 'unsure');
@@ -25,7 +28,7 @@ describe('the agent', () => {
     expect(log.flatMap((e) => e.saw).some((m) => m.k === 'saw.weighSkip' && m.v!.item === 'TR band')).toBe(true);
   });
   test('ends a fair settlement without a complaint to the insurer', async () => {
-    const { state, asked } = await go('meenakshi', () => { throw new Error('should not ask'); });
+    const { state, asked } = await go('meenakshi', () => { throw new Error('should not ask'); }, cold);
     expect(asked).toEqual([]); expect(state.letters!.map((l) => l.to)).toEqual(['hospital']); expect(state.dates).toBeNull();
   });
   test('works everything out again after an answer', async () => {

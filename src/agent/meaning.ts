@@ -32,12 +32,16 @@ async function loadAnchors(m: Meaning) {
 
 /** Below this the match is a guess, so the agent asks instead. Set on the labelled lines in eval/. */
 export const TRUST = 0.55;
+/** A second reading this close, with a different outcome, also makes the match a guess. */
+export const MARGIN = 0.04;
 
-export async function closest(m: Meaning, desc: string): Promise<{ cl: Classification; near: string; score: number }> {
+const outcome = (c: { category: Category; list?: { no: string } }): string => (c.list ? c.list.no : c.category);
+
+export async function closest(m: Meaning, desc: string): Promise<{ cl: Classification; near: string; score: number; sure: boolean }> {
   const all = await loadAnchors(m);
   const [v] = await m.embed([norm(desc)]);
-  let best = all[0], score = -1;
-  for (const a of all) { const s = dot(a.vec, v); if (s > score) { score = s; best = a; } }
-  const near = best.cl.list?.name ?? best.name;
-  return { cl: { ...best.cl, confidence: score, via: 'model' }, near, score };
+  const ranked = all.map((a) => ({ a, s: dot(a.vec, v) })).sort((x, y) => y.s - x.s);
+  const { a: best, s: score } = ranked[0];
+  const rival = ranked.find((r) => outcome(r.a.cl) !== outcome(best.cl))?.s ?? 0;
+  return { cl: { ...best.cl, confidence: score, via: 'model' }, near: best.cl.list?.name ?? best.name, score, sure: score >= TRUST && score - rival >= MARGIN };
 }
